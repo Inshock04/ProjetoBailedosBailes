@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/listagem", "destination": "/listagem.html" },
+    { "source": "/vip", "destination": "/listagem.html" }
+  ]
+}

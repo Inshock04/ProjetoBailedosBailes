@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
   
-  <!-- QRCode.js CDN -->
+  <!-- QRCode.js CDN & Supabase JS CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -455,6 +456,12 @@
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
           </button>
+          
+          <div style="margin-top: 1.25rem; text-align: center;">
+            <a href="/listagem" style="color: var(--ink-subtle); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--ink-subtle)'">
+              → Acessar Diretório / Lista VIP
+            </a>
+          </div>
         </form>
       </div>
     </div>
@@ -512,6 +519,15 @@
           </svg>
           Novo Cadastro
         </button>
+        <a href="/listagem" class="action-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          Ver Lista VIP
+        </a>
       </div>
     </div>
 
@@ -589,6 +605,41 @@
       `;
     }
 
+    // ==========================================
+    // ⚙️ CONFIGURAÇÃO DO SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://sblhdylapiquougbvibu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Zi6LPbL7nRFH5tdf5DuVHA_jyuxqxv7';
+
+    let supabaseClient = null;
+    try {
+      if (typeof supabase !== 'undefined' && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('SUA_CHAVE')) {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log('⚡ Supabase conectado com sucesso.');
+      }
+    } catch (err) {
+      console.warn('Supabase init notice:', err);
+    }
+
+    async function saveToSupabase(guestData) {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('vip_passes')
+          .insert([guestData]);
+        if (error) {
+          console.error('Erro ao salvar no Supabase:', error);
+        } else {
+          console.log('Credencial VIP sincronizada com Supabase com sucesso!');
+        }
+      } catch (err) {
+        console.error('Falha de conexão com Supabase:', err);
+      }
+    }
+
+    // URL base da Vercel para direcionamento do QR Code
+    const VERCEL_DESTINATION_URL = 'https://projeto-bailedos-bailes.vercel.app/listagem';
+
     /**
      * Manipulação de envio do formulário de acesso
      */
@@ -608,19 +659,22 @@
       holderName.textContent = finalName;
       passEntryCode.textContent = `ENTRY CODE: ${codeString}`;
 
-      // Dados estruturados que serão lidos pelo QR Code
-      const qrPayload = JSON.stringify({
-        event: "ISSO NÃO É SÓ UMA FESTA",
-        edition: "BAILE DOS BAILES",
-        holder: finalName,
-        code: codeString,
-        date: "2026-08-29 20:00",
-        venue: "Rua Manuel de Castilho, 201",
-        security: "AES-256-NOMINAL-PASS"
-      });
+      // URL de destino apontando para a página na Vercel com parâmetros de validação
+      const qrUrl = new URL(VERCEL_DESTINATION_URL);
+      qrUrl.searchParams.set('code', codeString);
+      qrUrl.searchParams.set('name', finalName);
+      const qrPayload = qrUrl.toString();
 
-      // Renderiza o QR Code
+      // Renderiza o QR Code apontando para a URL da Vercel
       renderQRCode(qrPayload, qrcodeContainer);
+
+      // Salva no banco de dados Supabase em segundo plano
+      saveToSupabase({
+        name: finalName,
+        entry_code: codeString,
+        qr_data: qrPayload,
+        status: 'CONFIRMED'
+      });
 
       // Aplica a classe que transiciona visualmente para o passe
       pageBody.classList.add('show-pass');

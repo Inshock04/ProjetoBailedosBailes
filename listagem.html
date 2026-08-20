@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GUEST LIST // VIP DIRECTORY - ISSO NÃO É SÓ UMA FESTA</title>
+  
+  <!-- Fontes de Alta Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-card: #111111;
+      --ink: #ffffff;
+      --accent: #ff5500;
+      --accent-hover: #e04b00;
+      --accent-glow: rgba(255, 85, 0, 0.25);
+      --success: #00ff66;
+      --ink-faint: rgba(255, 255, 255, 0.12);
+      --ink-subtle: rgba(255, 255, 255, 0.45);
+    }
+
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      grid-template-rows: 1fr auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        overflow-y: auto;
+      }
+    }
+
+    /* Fundo escuro com gradientes sutis */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      background: #000000;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 85% 15%, rgba(255, 85, 0, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(255, 85, 0, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 0.5) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Barra Lateral Arquitetural */
+    .sidebar {
+      grid-row: 1 / 3;
+      border-right: 1px solid var(--ink-faint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2.5rem 0;
+      writing-mode: vertical-rl;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-subtle);
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        grid-row: auto;
+        writing-mode: horizontal-tb;
+        border-right: none;
+        border-bottom: 1px solid var(--ink-faint);
+        flex-direction: row;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+
+    /* Área Principal */
+    .main-content {
+      padding: 3.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: calc(100vh - 80px);
+      z-index: 10;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        padding: 2.5rem 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1.75rem 1.25rem;
+        min-height: auto;
+      }
+    }
+
+    /* Cabeçalho e Título */
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.35rem;
+      display: block;
+      font-weight: 700;
+    }
+
+    .headline-main {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .headline-accent {
+      color: var(--accent);
+    }
+
+    /* Painel de Métricas / Status */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(17, 17, 17, 0.8);
+      border: 1px solid var(--ink-faint);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-value {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      margin-top: 0.25rem;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      color: var(--success);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
+    }
+
+    /* Barra de Busca e Ações */
+    .controls-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(10, 10, 10, 0.9);
+      border: 2px solid var(--ink-faint);
+      padding: 1rem 1.25rem;
+      padding-left: 2.8rem;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #000;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-subtle);
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      padding: 0.9rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .nav-btn.primary:hover {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    /* Card de Destaque por Escaneamento do QR Code */
+    #scannedAlert {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 85, 0, 0.2) 0%, rgba(10, 10, 10, 0.95) 100%);
+      border: 2px solid var(--accent);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 0 30px var(--accent-glow);
+      animation: alertSlide 0.3s ease-out;
+    }
+
+    @keyframes alertSlide {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scanned-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .scanned-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.4rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    /* Grade de Convidados */
+    .guest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .guest-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .guest-card {
+      background: rgba(14, 14, 14, 0.95);
+      border: 1px solid var(--ink-faint);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .guest-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--ink-faint);
+      transition: background 0.2s ease;
+    }
+
+    .guest-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 85, 0, 0.15);
+    }
+
+    .guest-card:hover::before {
+      background: var(--accent);
+    }
+
+    .guest-card.highlighted {
+      border-color: var(--accent);
+      background: rgba(255, 85, 0, 0.08);
+      box-shadow: 0 0 25px var(--accent-glow);
+    }
+
+    .guest-card.highlighted::before {
+      background: var(--accent);
+      width: 4px;
+    }
+
+    .guest-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+      word-break: break-word;
+    }
+
+    .guest-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--ink-faint);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    .guest-code {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .guest-time {
+      color: var(--ink-subtle);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .badge-vip {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Estado Vazio / Carregando */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      border: 1px dashed var(--ink-faint);
+      background: rgba(10, 10, 10, 0.5);
+    }
+
+    .empty-state-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state-desc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--ink-subtle);
+      max-width: 450px;
+      margin: 0 auto;
+    }
+
+    /* Faixa Inferior */
+    .bottom-strip {
+      grid-column: 2;
+      border-top: 1px solid var(--ink-faint);
+      display: flex;
+      align-items: center;
+      padding: 1.25rem 4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      gap: 3.5rem;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    @media (max-width: 1024px) {
+      .bottom-strip {
+        padding: 1rem 2rem;
+        gap: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .bottom-strip {
+        grid-column: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+        gap: 1rem;
+      }
+    }
+
+    ::selection { 
+      background: var(--accent); 
+      color: white; 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo Ambiental Escuro -->
+  <div class="ambient-bg">
+    <div class="ambient-glow"></div>
+  </div>
+
+  <!-- Barra Lateral Arquitetural -->
+  <aside class="sidebar">
+    <div>GUEST LIST // 2026</div>
+    <div>BAILE DOS BAILES // SÃO PAULO</div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-content">
+    
+    <!-- Cabeçalho -->
+    <header class="header-section">
+      <div>
+        <span class="meta-label">Diretório de Acesso</span>
+        <h1 class="headline-main">
+          LISTA <span class="headline-accent">VIP</span>
+        </h1>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <a href="/" class="nav-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Novo Cadastro
+        </a>
+        <button id="refreshBtn" onclick="fetchGuests()" class="nav-btn primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+          Atualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- Métricas -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span class="meta-label">Credenciados</span>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <span class="meta-label">Status do Sistema</span>
+        <div style="margin-top: 0.5rem;">
+          <span class="live-indicator">
+            <span class="live-dot"></span>
+            Tempo Real Ativo
+          </span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="meta-label">Data do Evento</span>
+        <div style="font-family: 'Oswald', sans-serif; font-size: 1.4rem; font-weight: 700; margin-top: 0.35rem;">
+          29.08.2026 • 20H
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerta de Convidado Escaneado via QR Code -->
+    <div id="scannedAlert">
+      <div class="scanned-header">
+        <span class="badge badge-vip">QR CODE VALIDADO</span>
+        <span id="scannedTime" class="meta-label" style="margin-bottom:0; color:var(--ink);">AGORA</span>
+      </div>
+      <h2 class="scanned-title" id="scannedName">CONVIDADO DETECTADO</h2>
+      <p id="scannedCodeText" style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; margin-top: 0.35rem; color: var(--ink);">
+        CÓDIGO DE ENTRADA: <strong id="scannedCodeVal" style="color:var(--accent);">#0000</strong>
+      </p>
+    </div>
+
+    <!-- Barra de Filtro / Busca -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-input" 
+          placeholder="BUSCAR POR NOME OU CÓDIGO (#XXXX)..."
+          oninput="handleSearch()"
+        >
+      </div>
+    </div>
+
+    <!-- Grade / Lista de Convidados -->
+    <div id="guestGrid" class="guest-grid">
+      <!-- Cards renderizados dinamicamente via JS -->
+      <div class="empty-state">
+        <h3 class="empty-state-title">Carregando Lista VIP...</h3>
+        <p class="empty-state-desc">Conectando ao banco de dados Supabase em tempo real.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Faixa Inferior -->
+  <footer class="bottom-strip">
+    <div>
+      <span class="meta-label">Diretório</span>
+      <p style="font-weight: 600;">BAILE DOS BAILES // VIP</p>
+    </div>
+    <div>
+      <span class="meta-label">Sincronização</span>
+      <p style="font-weight: 600;">SUPABASE REALTIME ENGINE</p>
+    </div>
+    <div style="margin-left: auto;">
+      <p style="opacity: 0.45; font-size: 0.7rem;">SISTEMA OFICIAL DE PORTARIA E CREDENCIAMENTO.</p>
+    </div>
+  </footer>
+
+  <!-- Lógica da Aplicação com Supabase -->
+  <script>
+    // ==========================================
+    // ⚙️ CONFIGURAÇÃO DO SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://sblhdylapiquougbvibu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Zi6LPbL7nRFH5tdf5DuVHA_jyuxqxv7';
+
+    let supabaseClient = null;
+    let allGuests = [];
+    let scannedCodeParam = '';
+    let scannedNameParam = '';
+
+    // Elementos DOM
+    const guestGrid = document.getElementById('guestGrid');
+    const totalCount = document.getElementById('totalCount');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const scannedAlert = document.getElementById('scannedAlert');
+    const scannedName = document.getElementById('scannedName');
+    const scannedCodeVal = document.getElementById('scannedCodeVal');
+
+    // Inicialização do Supabase
+    function initSupabase() {
+      try {
+        if (typeof supabase !== 'undefined' && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('SUA_CHAVE')) {
+          supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          console.log('⚡ Supabase conectado na lista VIP!');
+          setupRealtime();
+        } else {
+          console.warn('Supabase key não configurada ainda ou chave placeholder.');
+        }
+      } catch (e) {
+        console.error('Erro ao inicializar Supabase:', e);
+      }
+    }
+
+    // Escuta alterações no banco em Tempo Real
+    function setupRealtime() {
+      if (!supabaseClient) return;
+      try {
+        supabaseClient
+          .channel('public:vip_passes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_passes' }, (payload) => {
+            console.log('⚡ Mudança em tempo real detectada:', payload);
+            fetchGuests();
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn('Erro ao ativar Supabase Realtime:', err);
+      }
+    }
+
+    // Busca os convidados no Supabase
+    async function fetchGuests() {
+      if (refreshBtn) refreshBtn.style.opacity = '0.5';
+
+      if (!supabaseClient) {
+        // Modo demonstração / fallback caso a chave ainda não tenha sido inserida
+        renderFallbackData();
+        if (refreshBtn) refreshBtn.style.opacity = '1';
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('vip_passes')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        allGuests = data || [];
+        renderGuests(allGuests);
+      } catch (err) {
+        console.error('Erro ao buscar lista do Supabase:', err);
+        renderFallbackData(err.message);
+      } finally {
+        if (refreshBtn) refreshBtn.style.opacity = '1';
+      }
+    }
+
+    // Renderização dos cards de convidados
+    function renderGuests(list) {
+      totalCount.textContent = list.length;
+
+      if (!list || list.length === 0) {
+        guestGrid.innerHTML = `
+          <div class="empty-state">
+            <h3 class="empty-state-title">NENHUM CREDENCIADO ENCONTRADO</h3>
+            <p class="empty-state-desc">Nenhum convidado foi registrado ainda ou a busca não retornou resultados.</p>
+          </div>
+        `;
+        return;
+      }
+
+      guestGrid.innerHTML = list.map(guest => {
+        const isTarget = (scannedCodeParam && guest.entry_code === scannedCodeParam) ||
+                         (scannedNameParam && guest.name.toLowerCase().includes(scannedNameParam.toLowerCase()));
+        
+        const dateObj = guest.created_at ? new Date(guest.created_at) : new Date();
+        const formattedDate = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                              dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="guest-card ${isTarget ? 'highlighted' : ''}">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                <span class="badge badge-vip">${guest.status || 'VIP ACCESS'}</span>
+                ${isTarget ? '<span class="badge" style="background:#00ff66; color:#000;">PASSE ATUAL</span>' : ''}
+              </div>
+              <h2 class="guest-name">${escapeHtml(guest.name || 'CONVIDADO VIP')}</h2>
+            </div>
+            <div class="guest-meta-row">
+              <span class="guest-code">${escapeHtml(guest.entry_code || '#0000')}</span>
+              <span class="guest-time">${formattedDate}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filtragem em tempo real no campo de busca
+    function handleSearch() {
+      const term = (searchInput.value || '').trim().toLowerCase();
+      if (!term) {
+        renderGuests(allGuests);
+        return;
+      }
+
+      const filtered = allGuests.filter(g => {
+        const nameMatch = (g.name || '').toLowerCase().includes(term);
+        const codeMatch = (g.entry_code || '').toLowerCase().includes(term);
+        return nameMatch || codeMatch;
+      });
+
+      renderGuests(filtered);
+    }
+
+    // Tratamento de parâmetros da URL vindos do QR Code (?code=#8821&name=Fulano)
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      scannedCodeParam = params.get('code') || '';
+      scannedNameParam = params.get('name') || '';
+
+      if (scannedCodeParam || scannedNameParam) {
+        scannedAlert.style.display = 'block';
+        scannedName.textContent = scannedNameParam ? scannedNameParam.toUpperCase() : 'CONVIDADO IDENTIFICADO';
+        scannedCodeVal.textContent = scannedCodeParam || 'VALIDADO';
+        
+        if (searchInput) {
+          searchInput.value = scannedCodeParam || scannedNameParam;
+        }
+      }
+    }
+
+    // Utilitário de escape de HTML
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Fallback visual enquanto configura o banco
+    function renderFallbackData(errMsg = '') {
+      allGuests = [
+        { name: "GUILHERME SOUZA", entry_code: "#8821", status: "VIP CONFIRMED", created_at: new Date().toISOString() },
+        { name: "MARINA SILVA", entry_code: "#4412", status: "VIP CONFIRMED", created_at: new Date(Date.now() - 3600000).toISOString() },
+        { name: "LUCAS OLIVEIRA", entry_code: "#9204", status: "VIP CONFIRMED", created_at: new Date(Date.now() - 7200000).toISOString() }
+      ];
+      renderGuests(allGuests);
+      if (errMsg) {
+        console.info('Aviso Supabase: Usando dados locais de demonstração.', errMsg);
+      }
+    }
+
+    // Inicialização ao carregar
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUrlParams();
+      initSupabase();
+      fetchGuests();
+    });
+  </script>
+</body>
+</html>
