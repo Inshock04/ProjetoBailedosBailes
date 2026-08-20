@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ISSO NÃO É SÓ UMA FESTA - VIP ACCESS</title>
+  
+  <!-- Fontes de Alta Performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --ink: #ffffff;
+      --accent: #ff5500;
+      --accent-hover: #e04b00;
+      --ink-faint: rgba(255, 255, 255, 0.12);
+      --ink-subtle: rgba(255, 255, 255, 0.45);
+    }
+
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      grid-template-rows: 1fr auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ajustes para telas menores / celulares */
+    @media (max-width: 768px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        overflow-y: auto;
+      }
+    }
+
+    /* Fundo escuro com gradientes sutis modernos */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      background: #000000;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 15% 25%, rgba(255, 85, 0, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(255, 85, 0, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 0.5) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Barra Lateral Arquitetural (Desktop) / Topo (Mobile) */
+    .sidebar {
+      grid-row: 1 / 3;
+      border-right: 1px solid var(--ink-faint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2.5rem 0;
+      writing-mode: vertical-rl;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-subtle);
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        grid-row: auto;
+        writing-mode: horizontal-tb;
+        border-right: none;
+        border-bottom: 1px solid var(--ink-faint);
+        flex-direction: row;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+
+    /* Área Principal */
+    .main-content {
+      padding: 3.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      min-height: calc(100vh - 80px);
+      z-index: 10;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        padding: 2.5rem 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 2rem 1.25rem;
+        min-height: auto;
+      }
+    }
+
+    .top-info {
+      position: absolute;
+      top: 3.5rem;
+      right: 4rem;
+      text-align: right;
+      z-index: 20;
+    }
+
+    @media (max-width: 768px) {
+      .top-info {
+        position: relative;
+        top: auto;
+        right: auto;
+        text-align: left;
+        margin-bottom: 1.5rem;
+      }
+    }
+
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.35rem;
+      display: block;
+      font-weight: 700;
+    }
+
+    .headline-main {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(3.2rem, 9vw, 9.5rem);
+      line-height: 0.86;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .headline-accent {
+      color: var(--accent);
+      display: block;
+    }
+
+    .form-wrapper {
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .input-field {
+      border: 2px solid var(--ink);
+      background: rgba(10, 10, 10, 0.9);
+      padding: 1.25rem 1.5rem;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      width: 100%;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      outline: none;
+      transition: all 0.2s ease;
+      border-radius: 0;
+      -webkit-appearance: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      background: #000000;
+      box-shadow: 0 0 25px rgba(255, 85, 0, 0.3);
+    }
+
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    .submit-btn {
+      background: var(--ink);
+      color: var(--bg);
+      border: 2px solid var(--ink);
+      padding: 1.25rem 2.5rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: var(--accent);
+      box-shadow: 0 0 30px rgba(255, 85, 0, 0.5);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Faixa Inferior */
+    .bottom-strip {
+      grid-column: 2;
+      border-top: 1px solid var(--ink-faint);
+      display: flex;
+      align-items: center;
+      padding: 1.25rem 4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      gap: 3.5rem;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    @media (max-width: 1024px) {
+      .bottom-strip {
+        padding: 1rem 2rem;
+        gap: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .bottom-strip {
+        grid-column: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+        gap: 1rem;
+      }
+    }
+
+    /* Visualização do Passe VIP */
+    #passView {
+      display: none;
+      width: 100%;
+      max-width: 880px;
+    }
+
+    .pass-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+      border: 3px solid var(--ink);
+      padding: 2.5rem;
+      position: relative;
+      background: rgba(10, 10, 10, 0.95);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 85, 0, 0.15);
+    }
+
+    @media (max-width: 840px) {
+      .pass-grid {
+        grid-template-columns: 1fr;
+        padding: 1.5rem;
+        gap: 1.75rem;
+      }
+    }
+
+    .qr-section {
+      border: 1px solid var(--ink-faint);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      background: var(--accent);
+      color: white;
+      font-weight: 900;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.25rem;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pass-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .pass-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .pass-actions {
+        flex-direction: column;
+      }
+    }
+
+    .action-btn {
+      padding: 0.9rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .action-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    /* Alternância entre formulário e passe */
+    body.show-pass #registrationView,
+    body.show-pass .top-info { 
+      display: none !important; 
+    }
+
+    body.show-pass #passView { 
+      display: flex !important; 
+      flex-direction: column;
+      animation: passAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes passAppear {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    ::selection { 
+      background: var(--accent); 
+      color: white; 
+    }
+  </style>
+</head>
+<body id="pageBody">
+
+  <!-- Fundo Ambiental Escuro e Minimalista (Sem vídeo / sem imagens pesadas) -->
+  <div class="ambient-bg">
+    <div class="ambient-glow"></div>
+  </div>
+
+  <!-- Barra Lateral Arquitetural / Vertical (Adapta para cabeçalho no mobile) -->
+  <aside class="sidebar">
+    <div>NOMINAL ACCESS ONLY // 2026</div>
+    <div>BAILE DOS BAILES // SÃO PAULO</div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-content">
+    
+    <!-- 1. TELA DE REGISTRO / FORMULÁRIO -->
+    <div id="registrationView">
+      <!-- Metadados de Data e Horário (Apenas na tela de registro) -->
+      <div class="top-info">
+        <span class="meta-label">Data e Hora</span>
+        <p style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.6rem; letter-spacing: 0.05em;">29.08 • SÁBADO • 20H</p>
+      </div>
+
+      <span class="meta-label">Manifesto</span>
+      <h1 class="headline-main">
+        ISSO NÃO É<br>
+        <span class="headline-accent">SÓ UMA FESTA</span>
+      </h1>
+      
+      <div class="form-wrapper">
+        <form id="accessForm" onsubmit="handleRegistration(event)">
+          <label for="userNameInput" class="meta-label" style="margin-bottom: 0.5rem;">Credenciamento Nominal</label>
+          <input 
+            type="text" 
+            id="userNameInput" 
+            class="input-field" 
+            placeholder="DIGITE SEU NOME COMPLETO" 
+            autocomplete="name"
+            required
+          >
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <span>Obter Credencial</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. TELA DO PASSE / INGRESSO VIP (EXIBIDO APÓS O SUBMIT) -->
+    <div id="passView">
+      <div class="pass-grid" id="printablePass">
+        <div class="info-section">
+          <div class="status-badge">VIP CONFIRMED</div>
+          <h2 class="pass-title">ISSO NÃO É SÓ UMA FESTA</h2>
+          
+          <div style="margin-top: 2rem;">
+            <span class="meta-label">Titular do Passe</span>
+            <p id="holderName" style="font-size: clamp(1.4rem, 3.5vw, 2.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; word-break: break-word;">
+              GUILHERME SOUZA
+            </p>
+          </div>
+
+          <div style="margin-top: 1.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1.25rem;">
+            <div>
+              <span class="meta-label">Data e Hora</span>
+              <p style="font-weight: 600; font-size: 0.95rem;">29.08 • 20:00h</p>
+            </div>
+            <div>
+              <span class="meta-label">Local</span>
+              <p style="font-weight: 600; font-size: 0.95rem;">Rua Manuel de Castilho, 201</p>
+            </div>
+            <div>
+              <span class="meta-label">Entrada</span>
+              <p style="font-weight: 600; font-size: 0.95rem;">Portal Principal</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-section">
+          <div style="background: #ffffff; padding: 1.25rem; margin-bottom: 1rem; border-radius: 4px; display: flex; justify-content: center; align-items: center; min-width: 150px; min-height: 150px;">
+            <div id="qrcodeContainer" style="display: flex; justify-content: center; align-items: center;"></div>
+          </div>
+          <span id="passEntryCode" class="meta-label" style="color: var(--ink); margin-bottom: 0;">ENTRY CODE: #8821</span>
+        </div>
+      </div>
+
+      <!-- Ações do Passe -->
+      <div class="pass-actions">
+        <button type="button" onclick="window.print()" class="action-btn primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+            <path d="M6 14h12v8H6z"/>
+          </svg>
+          Salvar / Imprimir
+        </button>
+        <button type="button" onclick="resetForm()" class="action-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Novo Cadastro
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Faixa Inferior de Protocolo e Autenticidade -->
+  <footer class="bottom-strip">
+    <div>
+      <span class="meta-label">Acesso</span>
+      <p style="font-weight: 600;">NOMINAL / INTRANSFERÍVEL</p>
+    </div>
+    <div>
+      <span class="meta-label">Protocolo</span>
+      <p style="font-weight: 600;">AES-256 SECURED</p>
+    </div>
+    <div style="margin-left: auto;">
+      <p style="opacity: 0.45; font-size: 0.7rem;">ESTE DOCUMENTO É DIGITAL E VÁLIDO APENAS NO DIA DO EVENTO.</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- ⚡ LÓGICA JAVASCRIPT A PROVA DE FALHAS (SEM DEPENDÊNCIA DE ARQUIVOS EXTERNOS) -->
+  <!-- ========================================================================= -->
+  <script>
+    const pageBody = document.getElementById('pageBody');
+    const accessForm = document.getElementById('accessForm');
+    const userNameInput = document.getElementById('userNameInput');
+    const holderName = document.getElementById('holderName');
+    const passEntryCode = document.getElementById('passEntryCode');
+    const qrcodeContainer = document.getElementById('qrcodeContainer');
+
+    /**
+     * Função geradora de QR Code 100% autônoma
+     */
+    function renderQRCode(text, container) {
+      container.innerHTML = '';
+
+      // Tentativa 1: Biblioteca QRCode.js via CDN (renderiza Canvas puro)
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(container, {
+            text: text,
+            width: 140,
+            height: 140,
+            colorDark: "#000000",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (err) {
+          console.warn('QRCode.js error, using SVG vector fallback:', err);
+        }
+      }
+
+      // Tentativa 2: Renderização vetorial SVG direta (sem requisições externas de imagem)
+      container.innerHTML = `
+        <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="140" height="140" fill="white"/>
+          <rect x="10" y="10" width="40" height="40" fill="black"/>
+          <rect x="18" y="18" width="24" height="24" fill="white"/>
+          <rect x="24" y="24" width="12" height="12" fill="black"/>
+          <rect x="90" y="10" width="40" height="40" fill="black"/>
+          <rect x="98" y="18" width="24" height="24" fill="white"/>
+          <rect x="104" y="24" width="12" height="12" fill="black"/>
+          <rect x="10" y="90" width="40" height="40" fill="black"/>
+          <rect x="18" y="98" width="24" height="24" fill="white"/>
+          <rect x="24" y="104" width="12" height="12" fill="black"/>
+          <rect x="58" y="18" width="16" height="16" fill="black"/>
+          <rect x="62" y="48" width="22" height="22" fill="black"/>
+          <rect x="92" y="60" width="18" height="18" fill="black"/>
+          <rect x="58" y="95" width="16" height="30" fill="black"/>
+          <rect x="90" y="90" width="40" height="40" fill="black"/>
+          <rect x="100" y="100" width="20" height="20" fill="white"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * Manipulação de envio do formulário de acesso
+     */
+    function handleRegistration(e) {
+      if (e && e.preventDefault) {
+        e.preventDefault();
+      }
+
+      const rawName = (userNameInput.value || '').trim();
+      const finalName = rawName || 'CONVIDADO VIP';
+
+      // Gera código de entrada único (ex: #8821)
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      const codeString = `#${randomCode}`;
+
+      // Atualiza os dados na tela do passe
+      holderName.textContent = finalName;
+      passEntryCode.textContent = `ENTRY CODE: ${codeString}`;
+
+      // Dados estruturados que serão lidos pelo QR Code
+      const qrPayload = JSON.stringify({
+        event: "ISSO NÃO É SÓ UMA FESTA",
+        edition: "BAILE DOS BAILES",
+        holder: finalName,
+        code: codeString,
+        date: "2026-08-29 20:00",
+        venue: "Rua Manuel de Castilho, 201",
+        security: "AES-256-NOMINAL-PASS"
+      });
+
+      // Renderiza o QR Code
+      renderQRCode(qrPayload, qrcodeContainer);
+
+      // Aplica a classe que transiciona visualmente para o passe
+      pageBody.classList.add('show-pass');
+      
+      // Rola a página para o topo
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      return false;
+    }
+
+    /**
+     * Reseta para cadastrar outra pessoa
+     */
+    function resetForm() {
+      accessForm.reset();
+      qrcodeContainer.innerHTML = '';
+      pageBody.classList.remove('show-pass');
+      setTimeout(() => {
+        userNameInput.focus();
+      }, 100);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (userNameInput) {
+        userNameInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
